@@ -1,0 +1,159 @@
+-- Modified Script: Laugh Command with Modern Loading Screen
+-- Style: Modern/Minimalist UI (Rounded, Blur, Neon)
+-- Author: DmxeAlt (Invisible GUI)
+-- Usage: Type /e laugh in chat
+
+local Players = game:GetService("Players")
+local TweenService = game:GetService("TweenService")
+local Lighting = game:GetService("Lighting") -- Untuk efek blur
+local localPlayer = Players.LocalPlayer
+local playerGui = localPlayer:WaitForChild("PlayerGui")
+
+-----------------------------------------------------------
+-- 1. SETUP MODERN LOADING UI
+-----------------------------------------------------------
+local screenGui = Instance.new("ScreenGui")
+screenGui.Name = "ModernLoadingScreen"
+screenGui.IgnoreGuiInset = true
+screenGui.DisplayOrder = 10 -- Pastikan paling depan
+screenGui.Parent = playerGui
+
+-- Blur Effect di Background
+local blurEffect = Instance.new("BlurEffect")
+blurEffect.Size = 0
+blurEffect.Parent = Lighting
+
+-- Main Background (Transparan dikit biar estetik)
+local mainFrame = Instance.new("Frame")
+mainFrame.Size = UDim2.new(1, 0, 1, 0)
+mainFrame.BackgroundColor3 = Color3.fromRGB(15, 15, 20) -- Very Dark Blue/Gray
+mainFrame.BackgroundTransparency = 0.2
+mainFrame.BorderSizePixel = 0
+mainFrame.Parent = screenGui
+
+-- Container Tengah (Rounded Frame)
+local container = Instance.new("Frame")
+container.Size = UDim2.new(0, 400, 0, 150) -- Ukuran fixed
+container.Position = UDim2.new(0.5, -200, 0.5, -75) -- Center
+container.BackgroundColor3 = Color3.fromRGB(25, 25, 30)
+container.BorderSizePixel = 0
+container.Parent = mainFrame
+
+local uiCorner = Instance.new("UICorner") -- Membuat sudut melengkung
+uiCorner.CornerRadius = UDim.new(0, 15)
+uiCorner.Parent = container
+
+-- Status Text
+local statusLabel = Instance.new("TextLabel")
+statusLabel.Size = UDim2.new(0.9, 0, 0, 30)
+statusLabel.Position = UDim2.new(0.05, 0, 0.2, 0)
+statusLabel.BackgroundTransparency = 1
+statusLabel.Font = Enum.Font.GothamMedium
+statusLabel.TextColor3 = Color3.fromRGB(230, 230, 230)
+statusLabel.TextSize = 18
+statusLabel.Text = "SYSTEM INITIALIZING..."
+statusLabel.TextXAlignment = Enum.TextXAlignment.Left -- Rata kiri
+statusLabel.Parent = container
+
+-- Progress Bar Background
+local progressBarBackground = Instance.new("Frame")
+progressBarBackground.Size = UDim2.new(0.9, 0, 0, 6)
+progressBarBackground.Position = UDim2.new(0.05, 0, 0.5, 0)
+progressBarBackground.BackgroundColor3 = Color3.fromRGB(40, 40, 45)
+progressBarBackground.BorderSizePixel = 0
+progressBarBackground.Parent = container
+
+local bgCorner = Instance.new("UICorner")
+bgCorner.CornerRadius = UDim.new(1, 0) -- Full rounded
+bgCorner.Parent = progressBarBackground
+
+-- Progress Bar Fill (Modern Green Gradient)
+local progressBar = Instance.new("Frame")
+progressBar.Size = UDim2.new(0, 0, 1, 0)
+progressBar.BackgroundColor3 = Color3.fromRGB(0, 255, 180) -- Base color (Cyan/Green)
+progressBar.BorderSizePixel = 0
+progressBar.Parent = progressBarBackground
+
+local barCorner = Instance.new("UICorner")
+barCorner.CornerRadius = UDim.new(1, 0)
+barCorner.Parent = progressBar
+
+-- Tambahkan UIGradient untuk efek modern
+local gradient = Instance.new("UIGradient")
+gradient.Color = ColorSequence.new({
+    ColorSequenceKeypoint.new(0, Color3.fromRGB(0, 200, 255)), -- Neon Blue
+    ColorSequenceKeypoint.new(1, Color3.fromRGB(0, 255, 150))  -- Neon Green
+})
+gradient.Parent = progressBar
+
+-- Efek Glow (Shadow tipis di bawah bar)
+local barGlow = Instance.new("ImageLabel")
+barGlow.Name = "Glow"
+barGlow.BackgroundTransparency = 1
+barGlow.Position = UDim2.new(0, -10, 0, -10)
+barGlow.Size = UDim2.new(1, 20, 1, 20)
+barGlow.Image = "rbxassetid://3570695787" -- Round shadow asset
+barGlow.ImageColor3 = Color3.fromRGB(0, 255, 180)
+barGlow.ImageTransparency = 0.6
+barGlow.ScaleType = Enum.ScaleType.Slice
+barGlow.SliceCenter = Rect.new(20, 20, 80, 80)
+barGlow.Parent = progressBar
+
+
+-----------------------------------------------------------
+-- 2. MODERN LOADING ANIMATION LOGIC
+-----------------------------------------------------------
+local function startLoading()
+    -- Aktifkan blur perlahan
+    TweenService:Create(blurEffect, TweenInfo.new(1), {Size = 15}):Play()
+    task.wait(0.5)
+
+    local steps = {
+        {text = "ESTABLISHING CONNECTION...", progress = 0.25, wait = 0.8},
+        {text = "LOADING NEURAL NETWORK...", progress = 0.5, wait = 1.2}, -- Teks fiktif biar keren
+        {text = "SYNCHRONIZING AUDIO MODULES...", progress = 0.8, wait = 1.0},
+        {text = "SYSTEMS READY.", progress = 1, wait = 0.5}
+    }
+
+    for _, step in ipairs(steps) do
+        statusLabel.Text = step.text
+        local tween = TweenService:Create(progressBar, TweenInfo.new(step.wait, Enum.EasingStyle.Quint, Enum.EasingDirection.Out), {Size = UDim2.new(step.progress, 0, 1, 0)})
+        tween:Play()
+        task.wait(step.wait + 0.1)
+    end
+
+    -- Fade out animation (Lebih halus)
+    local tweenInfo = TweenInfo.new(0.8, Enum.EasingStyle.Quad, Enum.EasingDirection.InOut)
+    
+    TweenService:Create(blurEffect, tweenInfo, {Size = 0}):Play()
+    TweenService:Create(mainFrame, tweenInfo, {BackgroundTransparency = 1}):Play()
+    TweenService:Create(container, tweenInfo, {BackgroundTransparency = 1}):Play()
+    TweenService:Create(statusLabel, tweenInfo, {TextTransparency = 1}):Play()
+    TweenService:Create(progressBarBackground, tweenInfo, {BackgroundTransparency = 1}):Play()
+    TweenService:Create(progressBar, tweenInfo, {BackgroundTransparency = 1}):Play()
+    TweenService:Create(barGlow, tweenInfo, {ImageTransparency = 1}):Play()
+    
+    task.wait(0.8)
+    screenGui:Destroy()
+    blurEffect:Destroy()
+end
+
+-- Jalankan loading di thread terpisah
+task.spawn(startLoading)
+
+-----------------------------------------------------------
+-- 3. LAUGH COMMAND LOGIC
+-----------------------------------------------------------
+-- Sound setup
+local sound = Instance.new("Sound")
+sound.SoundId = "rbxassetid://101389433601746"
+sound.Pitch = 1.1
+sound.Parent = workspace
+
+-- Listen to chat messages
+localPlayer.Chatted:Connect(function(message)
+    if message:lower() == "/e laugh" then
+        sound:Play()
+    end
+end)
+
